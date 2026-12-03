@@ -41,4 +41,4 @@ fi
 # --- Servidor de audio WebSocket ---
 echo "[audio] Arrancando audio_server_ws.py..."
 cd "$SCRIPT_DIR"
-exec python3 audio_server_ws.py
+exec python3 -u audio_server_ws.py

@@ -85,7 +85,10 @@ systemctl --user enable --now novnc.service
 systemctl --user enable --now novnc-audio-restart.timer
 
 # Logins persistentes (sin sesión iniciada)
-loginctl enable-linger "$USER_NAME" 2>/dev/null || true
+if [ "$(loginctl show-user "$USER_NAME" -p Linger --value 2>/dev/null)" != "yes" ]; then
+    sudo loginctl enable-linger "$USER_NAME" \
+        || echo "AVISO: no se pudo activar linger; los servicios se pararán al cerrar sesión."
+fi
 
 echo ""
 echo "✅ Instalación completada."
