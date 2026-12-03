@@ -17,6 +17,14 @@ INSTALL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$INSTALL_DIR"
 
 NOVNC_DIR="${1:-}"
+# Messages in Spanish when the system locale is Spanish, in English otherwise.
+say() {
+    case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+    es*) echo "$1" ;;
+    *) echo "$2" ;;
+    esac
+}
+
 if [ -z "$NOVNC_DIR" ]; then
     for candidate in "$INSTALL_DIR/../noVNC-audio-fork" "$INSTALL_DIR/../noVNC"; do
         if [ -d "$candidate" ]; then
@@ -26,15 +34,15 @@ if [ -z "$NOVNC_DIR" ]; then
     done
 fi
 if [ -z "$NOVNC_DIR" ] || [ ! -x "$NOVNC_DIR/utils/novnc_proxy" ]; then
-    echo "[ERROR] No encuentro el fork de noVNC (falta utils/novnc_proxy)." >&2
-    echo "        Indica su ruta: ./install.sh /ruta/noVNC-audio-fork" >&2
+    say "[ERROR] No encuentro el fork de noVNC (falta utils/novnc_proxy)." "[ERROR] noVNC fork not found (utils/novnc_proxy is missing)." >&2
+    say "        Indica su ruta: ./install.sh /ruta/noVNC-audio-fork" "        Give its path: ./install.sh /path/to/noVNC-audio-fork" >&2
     exit 1
 fi
 NOVNC_DIR="$(cd "$NOVNC_DIR" && pwd)"
-echo "==> Fork de noVNC: $NOVNC_DIR"
+say "==> Fork de noVNC: $NOVNC_DIR" "==> noVNC fork: $NOVNC_DIR"
 
 # --- 1. Dependencias ---
-echo "==> Instalando dependencias (ffmpeg, python3-websockets, x11vnc, xauth, websockify)..."
+say "==> Instalando dependencias (ffmpeg, python3-websockets, x11vnc, xauth, websockify)..." "==> Installing dependencies (ffmpeg, python3-websockets, x11vnc, xauth, websockify)..."
 sudo apt-get update
 sudo apt-get install -y ffmpeg python3 python3-websockets x11vnc xauth websockify
 
@@ -51,7 +59,7 @@ if [ ! -f "$USER_HOME/.vnc/passwd" ]; then
     if [ -n "${VNC_PASSWORD:-}" ]; then
         x11vnc -storepasswd "$VNC_PASSWORD" "$USER_HOME/.vnc/passwd" >/dev/null
     else
-        echo "==> Elige la contraseña para entrar por VNC/noVNC:"
+        say "==> Elige la contraseña para entrar por VNC/noVNC:" "==> Choose the password to log in over VNC/noVNC:"
         x11vnc -storepasswd "$USER_HOME/.vnc/passwd"
     fi
     chmod 600 "$USER_HOME/.vnc/passwd"
@@ -63,7 +71,7 @@ mkdir -p "$SYSTEMD_DIR"
 
 for unit in systemd/*.service systemd/*.timer; do
     name="$(basename "$unit")"
-    echo "==> Generando $SYSTEMD_DIR/$name"
+    say "==> Generando $SYSTEMD_DIR/$name" "==> Generating $SYSTEMD_DIR/$name"
     sed -e "s|__INSTALL_DIR__|$INSTALL_DIR|g" \
         -e "s|__NOVNC_DIR__|$NOVNC_DIR|g" \
         -e "s|__USER_HOME__|$USER_HOME|g" \
@@ -75,7 +83,7 @@ done
 chmod +x audio_server/*.sh
 
 # --- 6. Activar servicios ---
-echo "==> Activando servicios..."
+say "==> Activando servicios..." "==> Enabling services..."
 systemctl --user daemon-reload
 systemctl --user enable --now novnc-audio.service
 systemctl --user enable --now x11vnc.service
@@ -87,15 +95,15 @@ systemctl --user enable --now novnc-audio-restart.timer
 # Logins persistentes (sin sesión iniciada)
 if [ "$(loginctl show-user "$USER_NAME" -p Linger --value 2>/dev/null)" != "yes" ]; then
     sudo loginctl enable-linger "$USER_NAME" \
-        || echo "AVISO: no se pudo activar linger; los servicios se pararán al cerrar sesión."
+        || say "AVISO: no se pudo activar linger; los servicios se pararán al cerrar sesión." "WARNING: could not enable linger; the services will stop when you log out."
 fi
 
 echo ""
-echo "✅ Instalación completada."
+say "✅ Instalación completada." "✅ Installation complete."
 echo "   Audio:  ws://$(hostname):${AUDIO_WS_PORT}"
 echo "   noVNC:  http://localhost:6080/vnc.html"
 echo ""
-echo "   IMPORTANTE: en el cliente del navegador el WebSocket usa ws:// en redes"
-echo "   HTTP y wss:// en HTTPS. El cliente JS derivado en vnc.html se ajusta solo."
+say "   IMPORTANTE: en el cliente del navegador el WebSocket usa ws:// en redes" "   NOTE: in the browser client the WebSocket uses ws:// on HTTP"
+say "   HTTP y wss:// en HTTPS. El cliente JS derivado en vnc.html se ajusta solo." "   and wss:// on HTTPS. The JS client in vnc.html adapts by itself."
 echo ""
 echo "   Ver estado: systemctl --user status novnc-audio.service"
