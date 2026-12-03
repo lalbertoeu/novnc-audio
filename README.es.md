@@ -28,19 +28,29 @@ solo cambia la entrada de captura de ffmpeg.
 
 ## Inicio rápido
 
-1. **Instala** dependencias y servicios:
+1. **Clona** este repo y el fork de noVNC uno junto al otro, e **instala**
+   dependencias y servicios:
 
    ```bash
-   ./install.sh /ruta/a/tu/fork/de/noVNC
+   git clone https://github.com/lalbertoeu/novnc-audio.git
+   git clone https://github.com/lalbertoeu/noVNC-audio-fork.git
+   cd novnc-audio
+   ./install.sh ../noVNC-audio-fork
    ```
 
-2. **Parchea `vnc.html`** de tu noVNC: añade justo antes de `</body>`
+   Sin argumento, `install.sh` busca `../noVNC-audio-fork` (o `../noVNC`). Si
+   no existe `~/.vnc/passwd`, te pide la contraseña VNC (o la toma de
+   `VNC_PASSWORD` para instalar sin preguntas).
+
+2. **¿Usas tu propio noVNC en vez del fork?** Añade justo antes de `</body>`
+   de su `vnc.html`
 
    ```html
    <script src="vnc-audio-client.js"></script>
    ```
 
-   y copia `web/vnc-audio-client.js` junto a `vnc.html`.
+   y copia `web/vnc-audio-client.js` junto a `vnc.html`. El fork ya trae ambas
+   cosas.
 
 3. **Abre noVNC** en el navegador y haz clic una vez dentro de la página
    (los navegadores exigen un gesto del usuario antes de reproducir audio).
@@ -181,6 +191,7 @@ journalctl --user -u novnc-audio.service -f
 - python3 + `websockets`
 - PulseAudio (`pactl`)
 - x11vnc
+- websockify (paquete de Debian; el fork no lo incluye)
 - Fork de noVNC (ver repo `noVNC-audio-fork`)
 
 ## Requisitos y limitaciones

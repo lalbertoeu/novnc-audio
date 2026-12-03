@@ -29,19 +29,29 @@ input changes.
 
 ## Quick start
 
-1. **Install** dependencies and services:
+1. **Clone** this repo and the noVNC fork side by side, then **install**
+   dependencies and services:
 
    ```bash
-   ./install.sh /path/to/your/noVNC/fork
+   git clone https://github.com/lalbertoeu/novnc-audio.git
+   git clone https://github.com/lalbertoeu/noVNC-audio-fork.git
+   cd novnc-audio
+   ./install.sh ../noVNC-audio-fork
    ```
 
-2. **Patch your noVNC `vnc.html`**: add right before `</body>`
+   Without an argument, `install.sh` looks for `../noVNC-audio-fork` (or
+   `../noVNC`). If `~/.vnc/passwd` does not exist it asks for the VNC password
+   (or takes it from `VNC_PASSWORD` for an unattended install).
+
+2. **Using your own noVNC instead of the fork?** Add right before `</body>`
+   of its `vnc.html`
 
    ```html
    <script src="vnc-audio-client.js"></script>
    ```
 
-   and copy `web/vnc-audio-client.js` next to `vnc.html`.
+   and copy `web/vnc-audio-client.js` next to `vnc.html`. The fork already
+   has both.
 
 3. **Open noVNC** in the browser and click once inside the page
    (browsers require a user gesture before playing audio).
@@ -183,6 +193,7 @@ journalctl --user -u novnc-audio.service -f
 - python3 + `websockets`
 - PulseAudio (`pactl`)
 - x11vnc
+- websockify (Debian package; the fork does not bundle it)
 - A noVNC fork (see the `noVNC-audio-fork` repo)
 
 ## Requirements and limitations

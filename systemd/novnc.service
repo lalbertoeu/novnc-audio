@@ -3,8 +3,8 @@ Description=noVNC Proxy (WebSocket VNC viewer on :6080)
 
 [Service]
 Type=simple
-ExecStart=__INSTALL_DIR__/noVNC/utils/novnc_proxy --listen 6080 --vnc localhost:5900
-WorkingDirectory=__INSTALL_DIR__/noVNC
+ExecStart=__NOVNC_DIR__/utils/novnc_proxy --listen 6080 --vnc localhost:5900
+WorkingDirectory=__NOVNC_DIR__
 Restart=on-failure
 RestartSec=5
 Environment=HOME=__USER_HOME__
