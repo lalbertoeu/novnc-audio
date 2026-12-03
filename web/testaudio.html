@@ -35,6 +35,7 @@
         };
 
         ws.onmessage = (event) => {
+            if (typeof event.data === 'string') return;  // format message, not audio
             const status = document.getElementById('status');
             status.textContent = 'Recibiendo audio (' + event.data.byteLength + ' bytes/frame) ✓';
             status.className = 'ok';

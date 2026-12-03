@@ -8,6 +8,7 @@ Requires: python3-websockets, ffmpeg, PulseAudio.
 """
 
 import asyncio
+import json
 import os
 import shutil
 import subprocess
@@ -94,6 +95,8 @@ async def handler(websocket):
     ip = websocket.remote_address
     print("[INFO] Cliente conectado:", ip)
 
+    # First message, as text: the PCM format, so the client plays it at the right rate.
+    await websocket.send(json.dumps({"sampleRate": SAMPLE_RATE, "channels": CHANNELS}))
     clients.add(websocket)
 
     try:
