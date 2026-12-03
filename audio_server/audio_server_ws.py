@@ -30,12 +30,18 @@ FFMPEG_CMD = None
 CHUNK = None
 
 
+
+def T(es: str, en: str) -> str:
+    """Spanish when the system locale is Spanish, English otherwise."""
+    loc = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG", "")
+    return es if loc.startswith("es") else en
+
 def build_ffmpeg_command():
     """Build the ffmpeg command used to capture the PulseAudio monitor."""
     global CHUNK, FFMPEG_CMD
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        print("[FATAL] ffmpeg no encontrado. Instala ffmpeg o añádelo al PATH.", file=sys.stderr)
+        print(T("[FATAL] ffmpeg no encontrado. Instala ffmpeg o añádelo al PATH.", "[FATAL] ffmpeg not found. Install it or add it to PATH."), file=sys.stderr)
         sys.exit(1)
 
     bytes_per_sample = 4  # float32
@@ -62,9 +68,9 @@ async def start_ffmpeg():
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL,
     )
-    print(f"[INFO] ffmpeg arrancado PID: {process.pid} ({SINK_NAME}.monitor, {SAMPLE_RATE}Hz)")
+    print(T("[INFO] ffmpeg arrancado PID:", "[INFO] ffmpeg started PID:") + f" {process.pid} ({SINK_NAME}.monitor, {SAMPLE_RATE}Hz)")
     if process.stdout is None:
-        raise RuntimeError("No se pudo abrir stdout de ffmpeg")
+        raise RuntimeError(T("No se pudo abrir stdout de ffmpeg", "Could not open ffmpeg stdout"))
     return process
 
 
@@ -93,7 +99,7 @@ async def broadcast(process):
 
 async def handler(websocket):
     ip = websocket.remote_address
-    print("[INFO] Cliente conectado:", ip)
+    print(T("[INFO] Cliente conectado:", "[INFO] Client connected:"), ip)
 
     # First message, as text: the PCM format, so the client plays it at the right rate.
     await websocket.send(json.dumps({"sampleRate": SAMPLE_RATE, "channels": CHANNELS}))
@@ -103,7 +109,7 @@ async def handler(websocket):
         await websocket.wait_closed()
     finally:
         clients.remove(websocket)
-        print("[INFO] Cliente desconectado:", ip)
+        print(T("[INFO] Cliente desconectado:", "[INFO] Client disconnected:"), ip)
 
 
 async def main():
@@ -111,7 +117,7 @@ async def main():
     asyncio.create_task(broadcast(process))
 
     async with websockets.serve(handler, WS_HOST, WS_PORT):
-        print(f"[INFO] WebSocket en {WS_HOST}:{WS_PORT}")
+        print(T("[INFO] WebSocket en", "[INFO] WebSocket on") + f" {WS_HOST}:{WS_PORT}")
         await asyncio.Future()  # run forever
 
 
